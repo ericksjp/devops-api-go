@@ -1,0 +1,50 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  GO_VERSION: "1.22"
+
+# variaveis de ambiente globais
+.go-defaults: &go-defaults
+  image: golang:${GO_VERSION}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# testa o código Go
+test:
+  <<: *go-defaults
+  stage: test
+  script:
+    - go mod download
+    - go test ./...
+
+build:
+  <<: *go-defaults
+  stage: build
+  script:
+    - CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o app
+  artifacts:
+    paths:
+      - app
+    expire_in: 10 mins
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - build
+  before_script:
+    # configura o SSH para acessar o servidor EC2
+    - apk add --no-cache openssh-client bash curl
+    - eval $(ssh-agent -s)
+    - echo "$EC2_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $EC2_HOST >> ~/.ssh/known_hosts
+  script:
+    - chmod +x ./scripts/deploy.sh
+    - ./scripts/deploy.sh
