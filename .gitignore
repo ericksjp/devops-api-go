@@ -1,0 +1,30 @@
+# Terraform state files and backups
+*.tfstate
+*.tfstate.backup
+# Crash log files
+crash.log
+# Ignore `.terraform` working directory
+.terraform/
+# Terraform plan files
+*.tfplan
+# .tfvars can contain sensitive credentials
+*.tfvars
+*.tfvars.json
+# Override files (local only, not to be shared)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Ignore sensitive data or CLI environment overrides
+.terraformrc
+terraform.rc
+# IDE and editor-specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.lint
+*.log
+# OS-specific files
+.DS_Store
+Thumbs.db
